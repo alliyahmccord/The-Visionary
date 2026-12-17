@@ -1,1 +1,16 @@
-{"name": "The Visionary \u2014 My Life by Design", "short_name": "Visionary", "start_url": "./index.html", "scope": "./", "display": "standalone", "background_color": "#100e19", "theme_color": "#100e19", "icons": [{"src": "icon.png", "sizes": "512x512", "type": "image/png"}]}
+{
+  "name": "Becoming Big Le",
+  "short_name": "Big Le",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#100d13",
+  "theme_color": "#100d13",
+  "icons": [
+    {
+      "src": "icon.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
