@@ -1,16 +1,17 @@
 {
-  "name": "Becoming Big Le",
-  "short_name": "Big Le",
-  "start_url": "./index.html",
-  "scope": "./",
-  "display": "standalone",
-  "background_color": "#100d13",
-  "theme_color": "#100d13",
-  "icons": [
-    {
-      "src": "icon.png",
-      "sizes": "512x512",
-      "type": "image/png"
-    }
-  ]
+ "name": "Becoming Big Le",
+ "short_name": "Big Le",
+ "start_url": "./index.html",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#030304",
+ "theme_color": "#030304",
+ "icons": [
+  {
+   "src": "icon.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any maskable"
+  }
+ ]
 }
