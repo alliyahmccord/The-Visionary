@@ -87,7 +87,7 @@ const S = window.Sky = { ok: false, ph: Math.PI, warm: 0, T: 0, dim: 1, place: P
 let gl, U = {}, cv, cur = null, from = null, to = null, t0 = 0, dur = 1, raf = 0, last = 0, dirty = true, q = 1, slow = 0, seen = 0, ready = false;
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const flat = o => [o.hz, ...o.M, o.stars, o.under, o.deep];
-S.go = (p, ms = 1500) => { const o = flat(typeof p === 'string' ? PLACE[p] : { ...PLACE.Today, ...p }); if (!cur || calm.matches) { cur = o; to = null; dirty = true; return; } from = cur.slice(); to = o; t0 = performance.now(); dur = ms; dirty = true; };
+S.go = (p, ms = 1500) => { if (S.still) return S.still(typeof p === 'string' ? PLACE[p] : { ...PLACE.Today, ...p }); const o = flat(typeof p === 'string' ? PLACE[p] : { ...PLACE.Today, ...p }); if (!cur || calm.matches) { cur = o; to = null; dirty = true; return; } from = cur.slice(); to = o; t0 = performance.now(); dur = ms; dirty = true; };
 function boot() {
   gl = cv.getContext('webgl', { alpha: false, antialias: false, depth: false, powerPreference: 'low-power', preserveDrawingBuffer: !!window.__film }); if (!gl) return;
   const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(o)); return o; };
@@ -112,7 +112,14 @@ function loop(now) {
   try { S.draw(); } catch (e) { S.ok = false; }
 }
 S.start = c => { cv = c; const im = S.image = new Image(); S.loaded = new Promise((y, n) => { im.onload = () => y(im); im.onerror = n; }); im.src = S.src || 'moon.jpg'; try { boot(); } catch (e) { S.ok = false; console.warn('Still sky:', e.message); }
-  if (S.ok) { cv.addEventListener('webglcontextlost', e => { e.preventDefault(); S.ok = false; }); cv.addEventListener('webglcontextrestored', () => { try { boot(); } catch (e) { S.ok = false; } }); addEventListener('resize', () => dirty = true); document.addEventListener('visibilitychange', () => dirty = true); raf = requestAnimationFrame(loop); } else document.documentElement.classList.add('nosky'); };
+  if (S.ok) { cv.addEventListener('webglcontextlost', e => { e.preventDefault(); S.ok = false; }); cv.addEventListener('webglcontextrestored', () => { try { boot(); } catch (e) { S.ok = false; } }); addEventListener('resize', () => dirty = true); document.addEventListener('visibilitychange', () => dirty = true); raf = requestAnimationFrame(loop); } else flatSky(); };
+
+/* no live picture on this device: the same scene from stills, with the right moon and the same camera moves */
+function flatSky() {
+  document.documentElement.classList.add('nosky'); const b = document.createElement('div'); b.id = 'flat'; b.setAttribute('aria-hidden', 'true'); b.innerHTML = '<i class="sk"></i><canvas width="480" height="480"></canvas><i class="wt"></i><i class="ud"></i>'; cv.replaceWith(b); const [sk, mo, wt, ud] = b.children; let at = null;
+  S.still = o => { at = o; const w = innerWidth, h = b.clientHeight || innerHeight, k = Math.min(w, h * .62), r = o.M[2] * k, x = w / 2 + o.M[0] * k, y = h / 2 - o.M[1] * k; mo.style.width = mo.style.height = 2 * r + 'px'; mo.style.transform = `translate(${x - r}px,${y - r}px)`; mo.style.boxShadow = `0 0 ${r * .9}px ${r * .12}px rgba(214,218,226,.20)`; wt.style.transform = `translate(${x - w / 2}px,${h / 2 - o.hz * k}px)`; sk.style.opacity = Math.min(1, .35 + o.stars * .65) * (1 - o.under); mo.style.opacity = wt.style.opacity = 1 - o.under; ud.style.opacity = o.under; ud.style.setProperty('--d', o.deep); };
+  S.disc(mo, S.ph); addEventListener('resize', () => at && S.still(at));
+}
 
 /* a small moon of any phase, painted from the same lunar map */
 let px = null; const N = 512;
